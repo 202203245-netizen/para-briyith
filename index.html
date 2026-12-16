@@ -5,76 +5,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05020b">
-  <title>Para Brigith ❤️</title>
+
+  <title>Mi universo para Brigith ❤️</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
   <canvas id="universe"></canvas>
 
-  <audio id="backgroundMusic" src="musica.mp3" loop preload="auto"></audio>
+  <audio id="backgroundMusic" src="musica.mp3" loop preload="none"></audio>
 
-  <main>
-    <section id="intro" class="screen active">
-      <div class="intro-content">
-        <p class="eyebrow">UNA PEQUEÑA SORPRESA PARA TI</p>
-        <h1>Para <span>Brigith</span></h1>
-        <p class="intro-text">Hay cosas que las palabras no siempre pueden explicar...</p>
-        <button id="startBtn" class="main-button">Entrar a nuestro universo ✧</button>
-        <p class="small-note">He preparado algo con mucho cariño para ti.</p>
-      </div>
-    </section>
+  <div class="title">
+    <span>UN UNIVERSO PARA TI</span>
+    <h1>Brigith <i>❤️</i></h1>
+  </div>
 
-    <section id="universeScreen" class="screen">
-      <div class="universe-heading">
-        <p class="eyebrow">UN UNIVERSO ENTERO</p>
-        <h2>Todo esto me recuerda a ti</h2>
-      </div>
+  <div class="compliments">
+    <span class="c1">Mi hermosa ✨</span>
+    <span class="c2">Mi amor ❤️</span>
+    <span class="c3">Eres mi estrella</span>
+    <span class="c4">Mi persona favorita</span>
+    <span class="c5">Qué bonita eres</span>
+    <span class="c6">Mi cielo</span>
+    <span class="c7">Eres única</span>
+    <span class="c8">Siempre tú 💗</span>
+  </div>
 
-      <div id="compliment" aria-live="polite"></div>
-
-      <button id="heartButton" class="heart-hit"
-        aria-label="Desliza para girar el corazón o toca para abrir la carta">
-        <span class="heart-caption">TOCA EL CORAZÓN</span>
-        <span class="heart-rotate-hint">DESLIZA PARA GIRAR ✧</span>
-      </button>
-
-      <p class="bottom-note">Entre millones de estrellas, mi lugar favorito sigue siendo a tu lado.</p>
-    </section>
-
-    <section id="letterScreen" class="screen">
-      <article class="letter-card">
-        <p class="eyebrow">UNAS PALABRAS PARA TI</p>
-        <h2>Mi querida Brigith</h2>
-        <p>
-          Si pudiera volver a elegir, elegiría aquel en el que nuestros caminos
-          vuelven a encontrarse. Quiero que sepas lo especial que eres para mí
-          y cuánto te amo.
-        </p>
-        <p>
-          Gracias por existir, por tu forma de ser y por hacer más bonito cada
-          momento. Si pudiera elegir otra vez, volvería a elegirte a ti.
-        </p>
-        <p class="signature">Con todo mi cariño ❤️</p>
-        <button id="continueBtn" class="main-button">Hay algo más... ✨</button>
-      </article>
-    </section>
-
-    <section id="finalScreen" class="screen">
-      <div class="final-content">
-        <p class="eyebrow">MI DESEO FAVORITO</p>
-        <h1>Brigith, ¿quieres seguir escribiendo esta historia conmigo?</h1>
-        <div class="final-buttons">
-          <button id="yesBtn" class="main-button">Sí, quiero ❤️</button>
-          <button id="againBtn" class="secondary-button">Volver a mirar las estrellas</button>
-        </div>
-        <p id="answerMessage" class="answer-message"></p>
-      </div>
-    </section>
-  </main>
+  <div class="zoom-hint">
+    DESLIZA PARA GIRAR · ACERCA DOS DEDOS PARA ZOOM
+  </div>
 
   <script src="script.js"></script>
+
 </body>
 </html>

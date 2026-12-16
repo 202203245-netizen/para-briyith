@@ -5,40 +5,23 @@ const ctx = canvas.getContext("2d", {
   desynchronized: true
 });
 
-const intro = document.getElementById("intro");
-const universeScreen = document.getElementById("universeScreen");
-const letterScreen = document.getElementById("letterScreen");
-const finalScreen = document.getElementById("finalScreen");
-
-const startBtn = document.getElementById("startBtn");
-const heartButton = document.getElementById("heartButton");
-const continueBtn = document.getElementById("continueBtn");
-const yesBtn = document.getElementById("yesBtn");
-const againBtn = document.getElementById("againBtn");
-
-const backgroundMusic = document.getElementById("backgroundMusic");
-const complimentBox = document.getElementById("compliment");
-const answerMessage = document.getElementById("answerMessage");
+const music = document.getElementById("backgroundMusic");
 
 // =====================================
-// CONFIGURACIÓN DE RENDIMIENTO
+// RENDIMIENTO
 // =====================================
 
 const isMobile = window.matchMedia("(max-width: 700px)").matches;
 
-const FPS = isMobile ? 24 : 40;
+const FPS = isMobile ? 30 : 50;
 const FRAME_INTERVAL = 1000 / FPS;
 
-const GALAXY_COUNT = isMobile ? 190 : 390;
-const HEART_COUNT = isMobile ? 170 : 330;
-const STAR_COUNT = isMobile ? 45 : 100;
+const PARTICLES = isMobile ? 950 : 1900;
+const STARS = isMobile ? 65 : 140;
 
 let width = 0;
 let height = 0;
 let dpr = 1;
-
-let galaxyParticles = [];
-let heartParticles = [];
 
 let backgroundLayer;
 let galaxyLayer;
@@ -46,63 +29,122 @@ let galaxyLayer;
 let backgroundCtx;
 let galaxyCtx;
 
-let scene = "intro";
+let zoom = 1;
+let rotationOffset = 0;
 let lastFrame = 0;
-let animationId = null;
 
-let heartRotationY = -0.25;
-let heartRotationX = 0.08;
-
-let draggingHeart = false;
-let movedHeart = false;
-let ignoreNextHeartClick = false;
-
-let previousPointerX = 0;
-let previousPointerY = 0;
-
-let complimentInterval = null;
+let musicStarted = false;
 
 // =====================================
-// HALAGOS
+// CONTROL DE MOVIMIENTO Y ZOOM
 // =====================================
 
-const compliments = [
-  "Mi amor ❤️",
-  "Mi hermosa",
-  "Eres mi estrella",
-  "Qué bonita eres",
-  "Mi lugar favorito",
-  "Me encantas",
-  "Eres especial",
-  "Mi niña preciosa",
-  "Mi alegría",
-  "Brillas más que las estrellas",
-  "Mi casualidad favorita",
-  "Eres única",
-  "Mi pensamiento bonito",
-  "Mi persona favorita",
-  "Qué suerte coincidir contigo",
-  "Mi cielo",
-  "Te llevo en mi corazón",
-  "Mi bonita Brigith",
-  "Eres magia",
-  "Siempre tú ✨"
-];
+const pointers = new Map();
 
-const complimentPositions = [
-  { x: 24, y: 35 },
-  { x: 66, y: 35 },
-  { x: 23, y: 62 },
-  { x: 67, y: 62 },
-  { x: 40, y: 25 },
-  { x: 57, y: 72 },
-  { x: 29, y: 49 },
-  { x: 70, y: 49 }
-];
+let previousX = 0;
+let previousY = 0;
+let previousPinchDistance = 0;
 
-function random(min, max) {
-  return Math.random() * (max - min) + min;
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
 }
+
+function distance(a, b) {
+  return Math.hypot(
+    a.x - b.x,
+    a.y - b.y
+  );
+}
+
+function startMusic() {
+  if (musicStarted) return;
+
+  musicStarted = true;
+  music.volume = 0.35;
+
+  music.play().catch(() => {
+    musicStarted = false;
+  });
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  startMusic();
+
+  canvas.setPointerCapture(event.pointerId);
+
+  pointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
+  if (pointers.size === 1) {
+    previousX = event.clientX;
+    previousY = event.clientY;
+  }
+
+  if (pointers.size === 2) {
+    const values = [...pointers.values()];
+    previousPinchDistance = distance(values[0], values[1]);
+  }
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!pointers.has(event.pointerId)) return;
+
+  pointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
+  // DOS DEDOS: ZOOM
+  if (pointers.size >= 2) {
+    const values = [...pointers.values()];
+    const newDistance = distance(values[0], values[1]);
+
+    if (previousPinchDistance > 0) {
+      zoom *= newDistance / previousPinchDistance;
+      zoom = clamp(zoom, 0.65, 3.2);
+    }
+
+    previousPinchDistance = newDistance;
+    return;
+  }
+
+  // UN DEDO O MOUSE: GIRAR GALAXIA
+  const deltaX = event.clientX - previousX;
+
+  rotationOffset += deltaX * 0.004;
+
+  previousX = event.clientX;
+  previousY = event.clientY;
+});
+
+function endPointer(event) {
+  pointers.delete(event.pointerId);
+
+  if (pointers.size < 2) {
+    previousPinchDistance = 0;
+  }
+
+  if (pointers.size === 1) {
+    const remaining = [...pointers.values()][0];
+    previousX = remaining.x;
+    previousY = remaining.y;
+  }
+}
+
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+
+canvas.addEventListener("wheel", (event) => {
+  event.preventDefault();
+
+  startMusic();
+
+  zoom *= event.deltaY < 0 ? 1.1 : 0.9;
+  zoom = clamp(zoom, 0.65, 3.2);
+
+}, { passive: false });
 
 // =====================================
 // CREAR CAPAS
@@ -124,17 +166,15 @@ function createLayers() {
   backgroundCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   galaxyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  drawStaticBackground();
-  createGalaxy();
-  createHeart();
-  drawStaticGalaxy();
+  drawBackground();
+  drawGalaxy();
 }
 
 // =====================================
-// FONDO ESTÁTICO
+// FONDO Y ESTRELLAS
 // =====================================
 
-function drawStaticBackground() {
+function drawBackground() {
   const gradient = backgroundCtx.createRadialGradient(
     width / 2,
     height / 2,
@@ -144,21 +184,21 @@ function drawStaticBackground() {
     Math.max(width, height) * 0.8
   );
 
-  gradient.addColorStop(0, "#16091e");
-  gradient.addColorStop(0.55, "#090411");
-  gradient.addColorStop(1, "#030108");
+  gradient.addColorStop(0, "#18091f");
+  gradient.addColorStop(0.5, "#090411");
+  gradient.addColorStop(1, "#020107");
 
   backgroundCtx.fillStyle = gradient;
   backgroundCtx.fillRect(0, 0, width, height);
 
-  // Estrellas dibujadas una sola vez
-  for (let i = 0; i < STAR_COUNT; i++) {
-    const x = random(0, width);
-    const y = random(0, height);
-    const size = random(0.5, 1.4);
+  for (let i = 0; i < STARS; i++) {
+    backgroundCtx.globalAlpha = Math.random() * 0.7 + 0.2;
+    backgroundCtx.fillStyle = "#ffe8f7";
 
-    backgroundCtx.globalAlpha = random(0.3, 0.85);
-    backgroundCtx.fillStyle = "#ffe5f4";
+    const x = Math.random() * width;
+    const y = Math.random() * height;
+    const size = Math.random() * 1.4 + 0.4;
+
     backgroundCtx.fillRect(x, y, size, size);
   }
 
@@ -166,173 +206,99 @@ function drawStaticBackground() {
 }
 
 // =====================================
-// GALAXIA ESPIRAL
+// GALAXIA DE OCHO BRAZOS
 // =====================================
 
-function createGalaxy() {
-  galaxyParticles = [];
-
-  const maxRadius = Math.min(width, height) * 0.43;
-
-  for (let i = 0; i < GALAXY_COUNT; i++) {
-    const arm = Math.floor(random(0, 3));
-    const radius = Math.pow(Math.random(), 0.72) * maxRadius;
-
-    const angle =
-      arm * (Math.PI * 2 / 3) +
-      radius * 0.018 +
-      random(-0.16, 0.16);
-
-    galaxyParticles.push({
-      x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius * 0.68,
-      size: random(0.7, 1.6),
-      alpha: random(0.4, 0.95),
-      color: Math.random() > 0.45 ? "#ff83c4" : "#b18cff"
-    });
-  }
-}
-
-function drawStaticGalaxy() {
+function drawGalaxy() {
   const cx = width / 2;
   const cy = height / 2;
 
+  const radius = Math.min(width, height) * 0.46;
+
   galaxyCtx.clearRect(0, 0, width, height);
+
   galaxyCtx.save();
   galaxyCtx.translate(cx, cy);
 
-  // Brillo central
-  const glow = galaxyCtx.createRadialGradient(
+  // NÚCLEO LUMINOSO
+  const core = galaxyCtx.createRadialGradient(
     0, 0, 0,
-    0, 0, Math.min(width, height) * 0.43
+    0, 0, radius * 0.55
   );
 
-  glow.addColorStop(0, "rgba(255, 105, 195, 0.24)");
-  glow.addColorStop(0.25, "rgba(206, 100, 230, 0.13)");
-  glow.addColorStop(0.65, "rgba(125, 75, 190, 0.05)");
-  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+  core.addColorStop(0, "rgba(255, 235, 255, 0.9)");
+  core.addColorStop(0.08, "rgba(255, 135, 210, 0.55)");
+  core.addColorStop(0.3, "rgba(190, 90, 230, 0.17)");
+  core.addColorStop(1, "rgba(30, 5, 50, 0)");
 
-  galaxyCtx.fillStyle = glow;
+  galaxyCtx.fillStyle = core;
   galaxyCtx.beginPath();
-  galaxyCtx.arc(0, 0, Math.min(width, height) * 0.43, 0, Math.PI * 2);
+  galaxyCtx.arc(0, 0, radius * 0.55, 0, Math.PI * 2);
   galaxyCtx.fill();
 
+  // OCHO BRAZOS ESPIRALES
   galaxyCtx.globalCompositeOperation = "lighter";
 
-  // Tres brazos espirales
-  for (const p of galaxyParticles) {
-    galaxyCtx.globalAlpha = p.alpha;
-    galaxyCtx.fillStyle = p.color;
-    galaxyCtx.fillRect(p.x, p.y, p.size, p.size);
+  for (let i = 0; i < PARTICLES; i++) {
+    const arm = i % 8;
+
+    const r = Math.pow(Math.random(), 0.72) * radius;
+
+    const angle =
+      arm * (Math.PI * 2 / 8) +
+      r * 0.020 +
+      (Math.random() - 0.5) * 0.25;
+
+    const spread = 0.90 + Math.random() * 0.2;
+
+    const x = Math.cos(angle) * r * spread;
+    const y = Math.sin(angle) * r * spread * 0.70;
+
+    const size = Math.random() * 1.5 + 0.5;
+
+    const colors = [
+      "#ff8ac8",
+      "#d9a1ff",
+      "#f8c4ef",
+      "#a88bff"
+    ];
+
+    galaxyCtx.globalAlpha = Math.random() * 0.6 + 0.35;
+    galaxyCtx.fillStyle = colors[i % colors.length];
+
+    galaxyCtx.fillRect(x, y, size, size);
+  }
+
+  // POLVO LUMINOSO EN LOS BRAZOS
+  for (let i = 0; i < 250; i++) {
+    const arm = Math.floor(Math.random() * 8);
+    const r = Math.random() * radius;
+
+    const angle =
+      arm * (Math.PI * 2 / 8) +
+      r * 0.020 +
+      (Math.random() - 0.5) * 0.18;
+
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r * 0.70;
+
+    galaxyCtx.globalAlpha = Math.random() * 0.3;
+    galaxyCtx.fillStyle = "#ffd0f0";
+    galaxyCtx.fillRect(x, y, 2, 2);
   }
 
   galaxyCtx.restore();
+
   galaxyCtx.globalAlpha = 1;
   galaxyCtx.globalCompositeOperation = "source-over";
 }
 
-function drawGalaxy(time) {
-  ctx.save();
-
-  const cx = width / 2;
-  const cy = height / 2;
-
-  // Rotación muy ligera de toda la galaxia
-  const rotation = time * 0.000012;
-
-  ctx.translate(cx, cy);
-  ctx.rotate(rotation);
-  ctx.drawImage(galaxyLayer, -cx, -cy, width, height);
-
-  ctx.restore();
-}
-
 // =====================================
-// CORAZÓN 3D
-// =====================================
-
-function heartPoint(t) {
-  return {
-    x: 16 * Math.pow(Math.sin(t), 3),
-    y: -(13 * Math.cos(t)
-      - 5 * Math.cos(2 * t)
-      - 2 * Math.cos(3 * t)
-      - Math.cos(4 * t))
-  };
-}
-
-function createHeart() {
-  heartParticles = [];
-
-  const scale = Math.min(width, height) * 0.014;
-
-  for (let i = 0; i < HEART_COUNT; i++) {
-    const point = heartPoint(random(0, Math.PI * 2));
-    const fill = Math.sqrt(Math.random());
-
-    const x = point.x * scale * fill;
-    const y = point.y * scale * fill;
-
-    const depth = scale * 5.5 * Math.sqrt(1 - fill * fill);
-
-    heartParticles.push({
-      x,
-      y,
-      z: random(-depth, depth),
-      size: random(0.9, 1.6),
-      alpha: random(0.65, 1)
-    });
-  }
-}
-
-function drawHeart() {
-  if (scene !== "universe") return;
-
-  const cx = width / 2;
-  const cy = height * 0.51;
-
-  const cosY = Math.cos(heartRotationY);
-  const sinY = Math.sin(heartRotationY);
-
-  const cosX = Math.cos(heartRotationX);
-  const sinX = Math.sin(heartRotationX);
-
-  const camera = Math.min(width, height) * 2.2;
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  for (const p of heartParticles) {
-    const x1 = p.x * cosY + p.z * sinY;
-    const z1 = -p.x * sinY + p.z * cosY;
-
-    const y2 = p.y * cosX - z1 * sinX;
-    const z2 = p.y * sinX + z1 * cosX;
-
-    const perspective = camera / (camera - z2);
-
-    const screenX = cx + x1 * perspective;
-    const screenY = cy + y2 * perspective;
-
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = "#ff8ac8";
-
-    const size = Math.max(0.7, p.size * perspective);
-
-    ctx.fillRect(screenX, screenY, size, size);
-  }
-
-  ctx.restore();
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
-}
-
-// =====================================
-// ANIMACIÓN PRINCIPAL
+// ANIMACIÓN DE TODA LA GALAXIA
 // =====================================
 
 function animate(time) {
-  animationId = requestAnimationFrame(animate);
+  requestAnimationFrame(animate);
 
   if (document.hidden) return;
 
@@ -340,203 +306,41 @@ function animate(time) {
 
   lastFrame = time;
 
-  // Reutilizar las capas ya dibujadas
+  // Fondo reutilizado
   ctx.drawImage(backgroundLayer, 0, 0, width, height);
 
-  drawGalaxy(time);
-  drawHeart();
+  // Girar y acercar toda la galaxia como una sola pieza
+  ctx.save();
+
+  ctx.translate(width / 2, height / 2);
+
+  const automaticRotation = time * 0.000025;
+
+  ctx.rotate(automaticRotation + rotationOffset);
+  ctx.scale(zoom, zoom);
+
+  ctx.drawImage(
+    galaxyLayer,
+    -width / 2,
+    -height / 2,
+    width,
+    height
+  );
+
+  ctx.restore();
 }
 
 // =====================================
-// CAMBIAR PANTALLAS
-// =====================================
-
-function showScreen(screen) {
-  document.querySelectorAll(".screen").forEach(element => {
-    element.classList.remove("active");
-  });
-
-  screen.classList.add("active");
-}
-
-// =====================================
-// HALAGOS AUTOMÁTICOS
-// =====================================
-
-function showAutomaticCompliments() {
-  if (complimentInterval) {
-    clearInterval(complimentInterval);
-  }
-
-  const words = [...compliments];
-
-  for (let i = words.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [words[i], words[j]] = [words[j], words[i]];
-  }
-
-  let index = 0;
-
-  function showBatch() {
-    if (scene !== "universe") return;
-
-    complimentBox.replaceChildren();
-
-    for (let i = 0; i < 4; i++) {
-      const element = document.createElement("span");
-
-      const word = words[index % words.length];
-
-      const position = complimentPositions[
-        Math.floor(Math.random() * complimentPositions.length)
-      ];
-
-      element.className = "compliment-item";
-      element.textContent = word;
-      element.style.left = position.x + "%";
-      element.style.top = position.y + "%";
-
-      complimentBox.appendChild(element);
-      index++;
-    }
-  }
-
-  showBatch();
-
-  complimentInterval = setInterval(() => {
-    if (scene !== "universe") {
-      clearInterval(complimentInterval);
-      complimentInterval = null;
-      complimentBox.replaceChildren();
-      return;
-    }
-
-    showBatch();
-  }, 2000);
-}
-
-function stopCompliments() {
-  if (complimentInterval) {
-    clearInterval(complimentInterval);
-    complimentInterval = null;
-  }
-
-  complimentBox.replaceChildren();
-}
-
-// =====================================
-// INICIAR EXPERIENCIA Y MÚSICA
-// =====================================
-
-startBtn.addEventListener("click", async () => {
-  scene = "universe";
-
-  showScreen(universeScreen);
-  showAutomaticCompliments();
-
-  backgroundMusic.volume = 0.35;
-
-  try {
-    await backgroundMusic.play();
-  } catch (error) {
-    console.log("No se pudo iniciar la música:", error);
-  }
-});
-
-// =====================================
-// GIRAR CORAZÓN CON EL DEDO O MOUSE
-// =====================================
-
-heartButton.addEventListener("pointerdown", (event) => {
-  draggingHeart = true;
-  movedHeart = false;
-
-  previousPointerX = event.clientX;
-  previousPointerY = event.clientY;
-
-  heartButton.setPointerCapture(event.pointerId);
-});
-
-heartButton.addEventListener("pointermove", (event) => {
-  if (!draggingHeart) return;
-
-  const deltaX = event.clientX - previousPointerX;
-  const deltaY = event.clientY - previousPointerY;
-
-  if (Math.abs(deltaX) + Math.abs(deltaY) > 3) {
-    movedHeart = true;
-  }
-
-  heartRotationY += deltaX * 0.009;
-  heartRotationX += deltaY * 0.009;
-
-  heartRotationX = Math.max(-1.3, Math.min(1.3, heartRotationX));
-
-  previousPointerX = event.clientX;
-  previousPointerY = event.clientY;
-});
-
-function finishHeartDrag() {
-  draggingHeart = false;
-
-  if (movedHeart) {
-    ignoreNextHeartClick = true;
-  }
-}
-
-heartButton.addEventListener("pointerup", finishHeartDrag);
-heartButton.addEventListener("pointercancel", finishHeartDrag);
-
-// =====================================
-// ABRIR CARTA
-// =====================================
-
-heartButton.addEventListener("click", () => {
-  if (ignoreNextHeartClick) {
-    ignoreNextHeartClick = false;
-    return;
-  }
-
-  if (scene !== "universe") return;
-
-  scene = "letter";
-  stopCompliments();
-  showScreen(letterScreen);
-});
-
-// =====================================
-// PANTALLA FINAL
-// =====================================
-
-continueBtn.addEventListener("click", () => {
-  scene = "final";
-  showScreen(finalScreen);
-});
-
-yesBtn.addEventListener("click", () => {
-  answerMessage.textContent =
-    "Entonces que nuestra historia siga brillando. ❤️";
-});
-
-againBtn.addEventListener("click", () => {
-  scene = "universe";
-
-  showScreen(universeScreen);
-  showAutomaticCompliments();
-});
-
-// =====================================
-// REDIMENSIONAR
+// TAMAÑO Y RESOLUCIÓN
 // =====================================
 
 function resizeCanvas() {
   width = window.innerWidth;
   height = window.innerHeight;
 
-  // Resolución reducida en móviles
   dpr = isMobile
     ? Math.min(window.devicePixelRatio || 1, 1)
-    : Math.min(window.devicePixelRatio || 1, 1.2);
+    : Math.min(window.devicePixelRatio || 1, 1.35);
 
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
@@ -558,7 +362,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // =====================================
-// INICIO
+// INICIAR
 // =====================================
 
 resizeCanvas();
