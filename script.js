@@ -1,112 +1,400 @@
 
-const screens = [...document.querySelectorAll(".screen")];
+(() => {
+  // ==========================================
+  // ELEMENTOS DE LA PÁGINA
+  // ==========================================
 
-const phrases = [
-    "Eres esa persona que hace que los días tengan algo especial, incluso sin darse cuenta.",
-    "Tu forma de ser tiene una manera única de quedarse en mis pensamientos.",
-    "No hacen falta grandes momentos; a veces basta una palabra tuya para alegrarme el día.",
-    "Gracias por existir, por ser tú y por hacer más bonito cada momento."
-];
+  const canvas = document.getElementById('universe');
+  const ctx = canvas.getContext('2d');
 
-let phraseIndex = 0;
+  const intro = document.getElementById('intro');
+  const universeScreen = document.getElementById('universeScreen');
+  const letterScreen = document.getElementById('letterScreen');
+  const finalScreen = document.getElementById('finalScreen');
 
-// CAMBIAR ENTRE PANTALLAS
-function showScreen(id) {
-    screens.forEach(screen => {
-        screen.classList.toggle("active", screen.id === id);
-    });
+  const startBtn = document.getElementById('startBtn');
+  const heartButton = document.getElementById('heartButton');
+  const continueBtn = document.getElementById('continueBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const againBtn = document.getElementById('againBtn');
+  const answerMessage = document.getElementById('answerMessage');
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
+  // ==========================================
+  // VARIABLES DE LA GALAXIA
+  // ==========================================
 
-// COMENZAR LA SORPRESA
-document.getElementById("begin").addEventListener("click", () => {
-    showScreen("story");
-});
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
 
-// MOSTRAR LAS FRASES
-document.getElementById("nextLine").addEventListener("click", () => {
-    phraseIndex++;
+  let particles = [];
+  let stars = [];
 
-    if (phraseIndex < phrases.length) {
-        const text = document.getElementById("storyText");
+  let scene = 'intro';
+  let animationFrame;
 
-        text.style.opacity = 0;
+  const random = (min, max) => {
+    return Math.random() * (max - min) + min;
+  };
 
-        setTimeout(() => {
-            text.textContent = phrases[phraseIndex];
-            text.style.opacity = 1;
-        }, 250);
+  // ==========================================
+  // PUNTO DE LA FORMA DEL CORAZÓN
+  // ==========================================
 
-    } else {
-        showScreen("letter");
+  function heartPoint(t) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+
+    const y = -(
+      13 * Math.cos(t)
+      - 5 * Math.cos(2 * t)
+      - 2 * Math.cos(3 * t)
+      - Math.cos(4 * t)
+    );
+
+    return { x, y };
+  }
+
+  // ==========================================
+  // CREAR LAS PARTÍCULAS
+  // ==========================================
+
+  function createParticles() {
+    particles = [];
+    stars = [];
+
+    const count = Math.min(
+      2600,
+      Math.max(1200, Math.floor(width * height / 330))
+    );
+
+    const scale = Math.min(width, height) * 0.012;
+
+    for (let i = 0; i < count; i++) {
+      const angle = random(0, Math.PI * 2);
+      const radius = random(
+        Math.min(width, height) * 0.16,
+        Math.max(width, height) * 0.75
+      );
+
+      const point = heartPoint(random(0, Math.PI * 2));
+      const fill = Math.sqrt(Math.random());
+
+      const targetX =
+        width / 2 + point.x * scale * fill;
+
+      const targetY =
+        height / 2 + point.y * scale * fill;
+
+      particles.push({
+        x: random(0, width),
+        y: random(0, height),
+
+        targetX,
+        targetY,
+
+        startX: width / 2 + Math.cos(angle) * radius,
+        startY: height / 2 + Math.sin(angle) * radius,
+
+        size: random(0.55, 1.9),
+        alpha: random(0.35, 0.95),
+        hue: random(320, 350),
+
+        phase: random(0, Math.PI * 2),
+        speed: random(0.002, 0.009)
+      });
     }
-});
 
-// ABRIR LA PREGUNTA FINAL
-document.getElementById("finalButton").addEventListener("click", () => {
-    showScreen("final");
-});
+    // Estrellas pequeñas del fondo.
+    const starCount = Math.min(
+      420,
+      Math.floor(width * height / 2200)
+    );
 
-// RESPUESTA A LA PREGUNTA
-document.getElementById("yesButton").addEventListener("click", () => {
-    document.getElementById("answer").classList.add("show");
-    burstWords();
-});
+    for (let i = 0; i < starCount; i++) {
+      stars.push({
+        x: random(0, width),
+        y: random(0, height),
+        radius: random(0.3, 1.4),
+        alpha: random(0.15, 0.8),
+        phase: random(0, Math.PI * 2),
+        speed: random(0.008, 0.025)
+      });
+    }
+  }
 
-// VOLVER A COMENZAR
-document.getElementById("restart").addEventListener("click", () => {
-    phraseIndex = 0;
+  // ==========================================
+  // AJUSTAR EL CANVAS A LA PANTALLA
+  // ==========================================
 
-    document.getElementById("storyText").textContent = phrases[0];
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    document.getElementById("answer").classList.remove("show");
+    width = window.innerWidth;
+    height = window.innerHeight;
 
-    showScreen("intro");
-});
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
 
-// PALABRAS QUE FLOTAN
-const words = [
-    "TE QUIERO",
-    "BRIYITH",
-    "ERES ESPECIAL",
-    "♡",
-    "TE ELEGIRÍA"
-];
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
 
-function makeFloatWord() {
-    const el = document.createElement("span");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    el.className = "float-word";
+    createParticles();
+  }
 
-    el.textContent = words[
-        Math.floor(Math.random() * words.length)
+  // ==========================================
+  // DIBUJAR EL FONDO GALÁCTICO
+  // ==========================================
+
+  function drawBackground(time) {
+    ctx.fillStyle = 'rgba(4, 1, 10, 0.25)';
+    ctx.fillRect(0, 0, width, height);
+
+    // Estrellas parpadeantes.
+    for (const star of stars) {
+      const twinkle =
+        star.alpha *
+        (0.55 + 0.45 * Math.sin(time * star.speed + star.phase));
+
+      ctx.beginPath();
+
+      ctx.fillStyle = `rgba(255, 210, 238, ${twinkle})`;
+
+      ctx.arc(
+        star.x,
+        star.y,
+        star.radius,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fill();
+    }
+
+    // Luz suave en el centro.
+    const glow = ctx.createRadialGradient(
+      width / 2,
+      height / 2,
+      0,
+      width / 2,
+      height / 2,
+      Math.max(width, height) * 0.55
+    );
+
+    glow.addColorStop(0, 'rgba(110, 22, 91, 0.12)');
+    glow.addColorStop(0.55, 'rgba(49, 14, 75, 0.06)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // ==========================================
+  // ANIMAR LAS PARTÍCULAS
+  // ==========================================
+
+  function drawGalaxy(time) {
+    const centerX = width / 2;
+    const centerY = height / 2;
+
+    const spread = Math.min(width, height) * 0.42;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+
+      const orbit = time * 0.00012 + p.phase;
+
+      const swirlX = Math.cos(orbit) * spread * 0.09;
+      const swirlY = Math.sin(orbit) * spread * 0.09;
+
+      let targetX = p.targetX;
+      let targetY = p.targetY;
+
+      // Al principio, las partículas están dispersas.
+      if (scene === 'intro') {
+        targetX = p.startX;
+        targetY = p.startY;
+      }
+
+      // Al entrar, las partículas giran y forman el corazón.
+      else if (scene === 'universe') {
+        const spiral =
+          Math.sin(orbit * 2 + i * 0.012) *
+          Math.min(width, height) * 0.025;
+
+        targetX += swirlX +
+          Math.cos(orbit + i * 0.002) * spiral;
+
+        targetY += swirlY +
+          Math.sin(orbit + i * 0.002) * spiral;
+      }
+
+      // La carta y el final conservan el corazón.
+      const easing = scene === 'intro' ? 0.018 : 0.045;
+
+      p.x += (targetX - p.x) * easing;
+      p.y += (targetY - p.y) * easing;
+
+      const twinkle =
+        0.65 + 0.35 * Math.sin(time * p.speed + p.phase);
+
+      const alpha = p.alpha * twinkle;
+
+      ctx.beginPath();
+
+      ctx.fillStyle = `hsla(${p.hue}, 100%, 76%, ${alpha})`;
+
+      ctx.shadowBlur = scene === 'intro' ? 4 : 10;
+      ctx.shadowColor = '#ff48a8';
+
+      ctx.arc(
+        p.x,
+        p.y,
+        p.size * (0.8 + 0.3 * twinkle),
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Anillo de polvo brillante alrededor del corazón.
+    if (scene !== 'intro') {
+      ctx.save();
+
+      ctx.translate(centerX, centerY);
+      ctx.rotate(time * 0.000035);
+
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < 260; i++) {
+        const angle = i / 260 * Math.PI * 2;
+
+        const radius = spread * (0.48 + 0.11 * Math.sin(angle * 3));
+
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius * 0.52;
+
+        const alpha =
+          0.16 + 0.25 * Math.sin(angle * 9 + time * 0.002);
+
+        ctx.beginPath();
+
+        ctx.fillStyle = `rgba(255, 119, 194, ${alpha})`;
+
+        ctx.arc(
+          x,
+          y,
+          0.7,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  // ==========================================
+  // BUCLE PRINCIPAL DE ANIMACIÓN
+  // ==========================================
+
+  function animate(time = 0) {
+    ctx.clearRect(0, 0, width, height);
+
+    drawBackground(time);
+    drawGalaxy(time);
+
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  // ==========================================
+  // CAMBIAR ENTRE PANTALLAS
+  // ==========================================
+
+  function showScreen(target) {
+    const screens = [
+      intro,
+      universeScreen,
+      letterScreen,
+      finalScreen
     ];
 
-    el.style.left = `${Math.random() * 90 + 3}%`;
+    screens.forEach(screen => {
+      screen.classList.add('hidden');
+    });
 
-    el.style.animationDuration =
-        `${9 + Math.random() * 8}s`;
+    target.classList.remove('hidden');
+  }
 
-    el.style.fontSize =
-        `${.65 + Math.random() * .55}rem`;
+  // ==========================================
+  // BOTÓN 1: ENTRAR A LA GALAXIA
+  // ==========================================
 
-    document.querySelector(".floating-words").appendChild(el);
+  startBtn.addEventListener('click', () => {
+    scene = 'universe';
+    showScreen(universeScreen);
+  });
 
-    setTimeout(() => {
-        el.remove();
-    }, 18000);
-}
+  // ==========================================
+  // BOTÓN 2: TOCAR EL CORAZÓN
+  // ==========================================
 
-// GENERAR PALABRAS AUTOMÁTICAMENTE
-setInterval(makeFloatWord, 1150);
+  heartButton.addEventListener('click', () => {
+    scene = 'letter';
+    showScreen(letterScreen);
+  });
 
-// PEQUEÑA LLUVIA DE PALABRAS AL RESPONDER
-function burstWords() {
-    for (let i = 0; i < 22; i++) {
-        setTimeout(makeFloatWord, i * 90);
-    }
-}
+  // ==========================================
+  // BOTÓN 3: MOSTRAR LA PREGUNTA FINAL
+  // ==========================================
+
+  continueBtn.addEventListener('click', () => {
+    scene = 'final';
+    showScreen(finalScreen);
+  });
+
+  // ==========================================
+  // BOTÓN 4: RESPUESTA FINAL
+  // ==========================================
+
+  yesBtn.addEventListener('click', () => {
+    answerMessage.textContent =
+      'Entonces que esta historia siga brillando. ❤️';
+
+    // Dar un pequeño impulso visual a las partículas.
+    particles.forEach(particle => {
+      particle.phase += random(-1, 1);
+    });
+  });
+
+  // ==========================================
+  // VOLVER A LA GALAXIA
+  // ==========================================
+
+  againBtn.addEventListener('click', () => {
+    scene = 'universe';
+    answerMessage.textContent = '';
+    showScreen(universeScreen);
+  });
+
+  // ==========================================
+  // INICIAR TODO
+  // ==========================================
+
+  window.addEventListener('resize', resizeCanvas);
+
+  resizeCanvas();
+
+  cancelAnimationFrame(animationFrame);
+  animate();
+
+})();

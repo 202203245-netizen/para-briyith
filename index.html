@@ -2,133 +2,113 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080611">
-    <title>Para Briyith ❤️</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05020a">
+  <title>Para Briyith ❤️</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <canvas id="universe" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
-    <div class="stars"></div>
-    <div class="glow glow-one"></div>
-    <div class="glow glow-two"></div>
+  <main>
+    <!-- Pantalla de bienvenida -->
+    <section id="intro" class="screen intro-screen">
+      <p class="eyebrow">UNA PEQUEÑA PARTE DE MI UNIVERSO</p>
 
-    <main>
-        <!-- PANTALLA INICIAL -->
-        <section class="screen active" id="intro">
-            <p class="eyebrow">UNA PEQUEÑA SORPRESA PARA</p>
+      <h1>Hay algo que<br><span>quiero mostrarte</span></h1>
 
-            <h1 class="name">Briyith<span>♡</span></h1>
+      <p class="intro-copy">
+        Preparé este pequeño universo pensando en ti.
+      </p>
 
-            <p class="intro-copy">
-                Hay cosas que a veces el corazón siente
-                y las palabras tardan en explicar...
-            </p>
+      <button id="startBtn" class="glow-button">
+        Entrar a nuestro universo <span>✦</span>
+      </button>
 
-            <button class="main-button" id="begin">
-                Descubre lo que siento <span>✦</span>
-            </button>
+      <p class="hint">
+        Toca para comenzar
+      </p>
+    </section>
 
-            <p class="tiny-note">Hecho con cariño, solo para ti</p>
-        </section>
+    <!-- Pantalla de la galaxia -->
+    <section id="universeScreen" class="screen universe-screen hidden">
+      <div class="top-note">EN ALGÚN LUGAR DEL UNIVERSO…</div>
 
-        <!-- HISTORIA -->
-        <section class="screen" id="story">
-            <p class="eyebrow">SIEMPRE HAY ALGO QUE QUIERO RECORDARTE</p>
+      <div class="floating-words" aria-hidden="true">
+        <span class="word word-one">Eres mi lugar favorito</span>
+        <span class="word word-two">Qué bonito coincidir</span>
+        <span class="word word-three">Tú haces todo especial</span>
+        <span class="word word-four">Mi casualidad favorita</span>
+      </div>
 
-            <div class="word-heart">
-                <span class="heart-word w1">TE</span>
-                <span class="heart-word w2">QUIERO</span>
-                <span class="heart-word w3">B R I Y I T H</span>
-                <span class="heart-word w4">TE AMO</span>
-                <span class="heart-word w5">♡</span>
-            </div>
+      <button id="heartButton" class="heart-hit" aria-label="Abrir la carta">
+        <span class="heart-caption">TOCA EL CORAZÓN</span>
+      </button>
 
-            <h2 class="story-title">No eres alguien más...</h2>
+      <p class="bottom-note">
+        Hay sentimientos que ni todas las estrellas podrían explicar.
+      </p>
+    </section>
 
-            <p class="story-copy" id="storyText">
-                Eres esa persona que hace que los días
-                tengan algo especial, incluso sin darse cuenta.
-            </p>
+    <!-- Carta romántica -->
+    <section id="letterScreen" class="screen letter-screen hidden">
+      <article class="letter-card">
+        <div class="letter-symbol">✧</div>
 
-            <button class="text-button" id="nextLine">
-                Sigue leyendo <span>→</span>
-            </button>
-        </section>
+        <p class="eyebrow">PARA TI, BRIYITH</p>
 
-        <!-- CARTA -->
-        <section class="screen" id="letter">
-            <p class="eyebrow">UNAS PALABRAS PARA TI</p>
+        <h2>Si pudiera elegir<br>un universo…</h2>
 
-            <div class="letter-card">
-                <div class="letter-mark">♡</div>
+        <p class="letter-text">
+          elegiría aquel en el que nuestros caminos vuelven a encontrarse.
+          Quiero que sepas lo especial que eres para mí y cuánto te amo.
+          Gracias por existir, por tu forma de ser y por hacer más bonito
+          cada momento. Si pudiera elegir otra vez, volvería a elegirte a ti.
+        </p>
 
-                <h2>Mi querida Briyith</h2>
+        <p class="signature">
+          Con todo mi cariño <span>♥</span>
+        </p>
 
-                <p>
-                    Quiero que sepas lo especial que eres para mí
-                    y cuánto te amo. Gracias por existir, por tu
-                    forma de ser y por hacer más bonito cada momento.
-                </p>
+        <button id="continueBtn" class="glow-button">
+          Hay algo más… <span>✦</span>
+        </button>
+      </article>
+    </section>
 
-                <p>
-                    No necesito que cada día sea perfecto;
-                    me basta con tener motivos para sonreír
-                    y saber que estás en mi vida.
-                </p>
+    <!-- Pantalla final -->
+    <section id="finalScreen" class="screen final-screen hidden">
+      <p class="eyebrow">Y SI EL UNIVERSO NOS DA OTRA PÁGINA…</p>
 
-                <p>
-                    Si pudiera elegir otra vez,
-                    volvería a elegirte a ti.
-                    Una y mil veces.
-                </p>
+      <div class="final-star">✧</div>
 
-                <div class="signature">
-                    Con todo mi cariño <span>♥</span>
-                </div>
-            </div>
+      <h2>
+        Briyith, ¿quieres seguir<br>
+        <span>escribiendo esta historia</span><br>
+        conmigo?
+      </h2>
 
-            <button class="main-button" id="finalButton">
-                Tengo algo más que decirte <span>✦</span>
-            </button>
-        </section>
+      <p class="final-copy">
+        No necesito todas las estrellas. Me basta con seguir compartiendo
+        momentos contigo.
+      </p>
 
-        <!-- FINAL -->
-        <section class="screen final-screen" id="final">
-            <p class="eyebrow">Y SI EL TIEMPO ME LO PERMITE...</p>
+      <div class="final-actions">
+        <button id="yesBtn" class="glow-button">
+          Sí, sigamos ❤️
+        </button>
 
-            <h2 class="final-title">
-                Te volvería<br>
-                <em>a elegir.</em>
-            </h2>
+        <button id="againBtn" class="text-button">
+          Volver a ver el universo
+        </button>
+      </div>
 
-            <p class="final-copy">
-                En los días bonitos, en los difíciles
-                y en todos los que todavía nos quedan por vivir.
-            </p>
+      <p id="answerMessage" class="answer-message" aria-live="polite"></p>
+    </section>
+  </main>
 
-            <div class="final-question">
-                Briyith, ¿quieres seguir escribiendo
-                esta historia conmigo?
-            </div>
-
-            <button class="yes-button" id="yesButton">
-                Sí, sigamos ❤️
-            </button>
-
-            <p class="answer" id="answer">
-                Entonces que nunca nos falten razones para sonreír. ♡
-            </p>
-
-            <button class="restart" id="restart">
-                Volver a leer desde el principio
-            </button>
-        </section>
-    </main>
-
-    <div class="floating-words"></div>
-
-    <script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
