@@ -4,45 +4,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#05020b">
-
-  <title>Mi universo para Brigith ❤️</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-
+  <meta name="theme-color" content="#05020a">
+  <title>Para Brigith ❤️</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <canvas id="universe" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <canvas id="universe"></canvas>
+  <audio id="backgroundMusic" src="musica.mp3" loop preload="auto"></audio>
+  <div id="compliment" aria-hidden="true"></div>
 
-  <audio id="backgroundMusic" src="musica.mp3" loop preload="none"></audio>
+  <main>
+    <section id="intro" class="screen intro-screen">
+      <p class="eyebrow">UNA PEQUEÑA PARTE DE MI UNIVERSO</p>
+      <h1>Hay algo que<br><span>quiero mostrarte</span></h1>
+      <p class="intro-copy">Preparé este pequeño universo pensando en ti.</p>
 
-  <div class="title">
-    <span>UN UNIVERSO PARA TI</span>
-    <h1>Brigith <i>❤️</i></h1>
-  </div>
+      <button id="startBtn" class="glow-button">
+        Entrar a nuestro universo <span>✦</span>
+      </button>
+      <p class="hint">Toca para comenzar</p>
+    </section>
 
-  <div class="compliments">
-    <span class="c1">Mi hermosa ✨</span>
-    <span class="c2">Mi amor ❤️</span>
-    <span class="c3">Eres mi estrella</span>
-    <span class="c4">Mi persona favorita</span>
-    <span class="c5">Qué bonita eres</span>
-    <span class="c6">Mi cielo</span>
-    <span class="c7">Eres única</span>
-    <span class="c8">Siempre tú 💗</span>
-  </div>
+    <section id="universeScreen" class="screen universe-screen hidden">
+      <div class="top-note">EN ALGÚN LUGAR DEL UNIVERSO…</div>
 
-  <div class="zoom-hint">
-    DESLIZA PARA GIRAR · ACERCA DOS DEDOS PARA ZOOM
-  </div>
+      <div class="floating-words" aria-hidden="true">
+        <span class="word word-one">Eres mi lugar favorito</span>
+        <span class="word word-two">Qué bonito coincidir</span>
+        <span class="word word-three">Tú haces todo especial</span>
+        <span class="word word-four">Mi casualidad favorita</span>
+      </div>
+
+      <button id="heartButton" class="heart-hit" aria-label="Abrir la carta">
+        <span class="heart-caption">TOCA EL CORAZÓN</span>
+      </button>
+
+      <p class="bottom-note">
+        Hay sentimientos que ni todas las estrellas podrían explicar.
+      </p>
+    </section>
+
+    <section id="letterScreen" class="screen letter-screen hidden">
+      <article class="letter-card">
+        <div class="letter-symbol">✧</div>
+        <p class="eyebrow">PARA TI, BRIGITH</p>
+        <h2>Si pudiera elegir<br>un universo…</h2>
+
+        <p class="letter-text">
+          elegiría aquel en el que nuestros caminos vuelven a encontrarse.
+          Quiero que sepas lo especial que eres para mí y cuánto te amo.
+          Gracias por existir, por tu forma de ser y por hacer más bonito
+          cada momento. Si pudiera elegir otra vez, volvería a elegirte a ti.
+        </p>
+
+        <p class="signature">Con todo mi cariño <span>♥</span></p>
+
+        <button id="continueBtn" class="glow-button">
+          Hay algo más… <span>✦</span>
+        </button>
+      </article>
+    </section>
+
+    <section id="finalScreen" class="screen final-screen hidden">
+      <p class="eyebrow">Y SI EL UNIVERSO NOS DA OTRA PÁGINA…</p>
+      <div class="final-star">✧</div>
+
+      <h2>
+        Brigith, ¿quieres seguir<br>
+        <span>escribiendo esta historia</span><br>
+        conmigo?
+      </h2>
+
+      <p class="final-copy">
+        No necesito todas las estrellas. Me basta con seguir compartiendo
+        momentos contigo.
+      </p>
+
+      <div class="final-actions">
+        <button id="yesBtn" class="glow-button">Sí, sigamos ❤️</button>
+        <button id="againBtn" class="text-button">Volver a ver el universo</button>
+      </div>
+
+      <p id="answerMessage" class="answer-message" aria-live="polite"></p>
+    </section>
+  </main>
 
   <script src="script.js"></script>
-
 </body>
 </html>
