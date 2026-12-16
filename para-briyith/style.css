@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600;700&display=swap');
+
+:root { --pink:#ff168f; --hot:#ff4db8; --white:#fff4fb; }
+* { box-sizing:border-box; }
+html,body { margin:0; min-height:100%; }
+body {
+  min-height:100vh; overflow-x:hidden; color:var(--white);
+  background:radial-gradient(ellipse at 50% 45%,#26051f 0%,#10000f 48%,#050006 100%);
+  font-family:Montserrat, sans-serif; display:flex; flex-direction:column;
+}
+#stars { position:fixed; inset:0; pointer-events:none; opacity:.75; }
+.star { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff;
+  box-shadow:0 0 7px 2px #ff9bd8; animation:twinkle 2.4s infinite ease-in-out; }
+.glow { position:fixed; width:260px; height:260px; border-radius:50%; filter:blur(90px); opacity:.2; pointer-events:none; }
+.glow-one { background:#ff007f; top:5%; left:-100px; }
+.glow-two { background:#9c00ff; right:-110px; bottom:8%; }
+.top-note { position:relative; z-index:3; text-align:center; padding:24px 12px; font:28px 'Great Vibes',cursive; text-shadow:0 0 12px var(--pink); }
+.top-note span { font-family:Arial,sans-serif; font-size:18px; }
+main { position:relative; z-index:2; flex:1; display:grid; place-items:center; padding:30px 18px 100px; }
+.intro,.surprise { width:min(680px,100%); text-align:center; }
+.eyebrow,.small-title { letter-spacing:4px; font-size:10px; color:#ff9bd7; }
+h1 { font:clamp(48px,12vw,82px) 'Great Vibes',cursive; margin:8px 0 34px; text-shadow:0 0 20px #ff168f; }
+h1 span { color:#ff8bcf; }
+.open-btn { border:1px solid #ff69bd; background:linear-gradient(145deg,#ff168f,#8d075c); color:white;
+  border-radius:50px; padding:15px 28px; display:inline-flex; align-items:center; gap:12px;
+  font:600 13px Montserrat; cursor:pointer; box-shadow:0 0 24px #ff168f88; transition:.25s; }
+.open-btn:hover { transform:scale(1.06); box-shadow:0 0 38px #ff168f; }
+.button-heart { font-size:23px; animation:beat 1s infinite; }
+.hint { color:#cda9c1; font-size:11px; margin-top:22px; }
+.hidden { display:none !important; }
+.surprise { animation:appear 1.2s both; }
+.galaxy { height:220px; position:relative; display:grid; place-items:center; margin:0 -18px 8px; }
+.galaxy:before { content:""; position:absolute; width:120vw; height:70px; left:50%; top:50%; transform:translate(-50%,-50%);
+  background:linear-gradient(90deg,transparent,#ff4db8aa 25%,#fff 50%,#ff168f99 75%,transparent);
+  filter:blur(17px); opacity:.8; }
+.galaxy:after { content:""; position:absolute; width:120vw; height:3px; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:linear-gradient(90deg,transparent,#ffd8ef,#fff,#ff69bd,transparent); box-shadow:0 0 25px 8px #ff168f; }
+.heart { z-index:1; color:transparent; font-size:125px; line-height:1;
+  -webkit-text-stroke:3px #ff35a5; filter:drop-shadow(0 0 10px #ff168f) drop-shadow(0 0 25px #ff168f);
+  animation:beat 1.4s infinite; }
+.orbit { position:absolute; width:260px; height:110px; border:1px dotted #ff9bd8aa; border-radius:50%; transform:rotate(-18deg); }
+.orbit-two { transform:rotate(18deg); width:310px; }
+.message { max-width:560px; margin:auto; padding:0 10px; }
+.message h2 { font:clamp(46px,10vw,68px) 'Great Vibes',cursive; margin:8px 0; text-shadow:0 0 18px #ff168f; }
+.message h2 span { font:28px Arial; color:#ff5db8; }
+.phrase { font-size:17px; color:#ff9bd7; margin:10px 0 18px; }
+.dedication { color:#f8ddea; line-height:1.9; font-size:14px; font-weight:300; }
+.signature { font:28px 'Great Vibes',cursive; color:#ff9bd7; margin:22px 0; }
+.again-btn { background:transparent; color:#ffc6e6; border:1px solid #ff69bd88; padding:10px 17px; border-radius:30px; cursor:pointer; }
+.sparkle-band { position:fixed; z-index:1; left:-10%; right:-10%; top:67%; height:110px; pointer-events:none;
+  background:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#ff8bd0 0 1px,transparent 2px);
+  background-size:19px 17px,31px 23px; opacity:.28; filter:drop-shadow(0 0 7px #ff168f); animation:drift 18s linear infinite; }
+.heart-particle { position:fixed; bottom:-30px; color:#ff79c6; z-index:4; pointer-events:none; animation:floatUp linear forwards; text-shadow:0 0 12px #ff168f; }
+footer { position:relative; z-index:2; text-align:center; padding:18px; color:#986b89; font-size:10px; letter-spacing:1px; }
+@keyframes beat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+@keyframes twinkle { 0%,100%{opacity:.2;transform:scale(.7)} 50%{opacity:1;transform:scale(1.5)} }
+@keyframes appear { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes drift { to{background-position:300px 0, -200px 0} }
+@keyframes floatUp { to{transform:translateY(-110vh) rotate(35deg);opacity:0} }
+@media(max-width:480px) { .galaxy{height:180px}.heart{font-size:105px}.dedication{font-size:13px}.top-note{padding-top:18px} }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important} }
