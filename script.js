@@ -415,10 +415,21 @@
   }
 
   // Solo se activa con ratón o lápiz, no con el dedo.
-  window.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch") return;
+window.addEventListener("pointermove", (event) => {
+  showCompliment(event.clientX, event.clientY);
+});
+
+// Celular: aparecen al tocar la pantalla.
+window.addEventListener("pointerdown", (event) => {
+  showCompliment(event.clientX, event.clientY);
+});
+
+// Celular: también aparecen al deslizar el dedo.
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch") {
     showCompliment(event.clientX, event.clientY);
-  });
+  }
+});
 
   // =========================================
   // ANIMACIÓN PRINCIPAL
