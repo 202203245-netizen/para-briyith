@@ -1,51 +1,134 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090008">
-  <title>Para Briyith ❤️</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080611">
+    <title>Para Briyith ❤️</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="glow glow-one"></div><div class="glow glow-two"></div>
-  <div id="stars" aria-hidden="true"></div>
-  <header class="top-note">Te Amo <span>💗</span></header>
 
-  <main>
-    <section class="intro" id="intro">
-      <p class="eyebrow">Tengo algo para ti...</p>
-      <h1>Para <span>Briyith</span></h1>
-      <button id="openBtn" class="open-btn" aria-label="Abrir sorpresa">
-        <span class="button-heart">♥</span>
-        <span>Toca mi corazón</span>
-      </button>
-      <p class="hint">Una pequeña sorpresa hecha con mucho amor</p>
-    </section>
+    <div class="stars"></div>
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
 
-    <section class="surprise hidden" id="surprise">
-      <div class="galaxy" aria-hidden="true">
-        <div class="heart">♥</div>
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-      </div>
-      <div class="message">
-        <p class="small-title">PARA ALGUIEN INCREÍBLE</p>
-        <h2>Briyith <span>♥</span></h2>
-        <p class="phrase" id="phrase">Eres mi lugar favorito.</p>
-        <p class="dedication">
-          Quiero que sepas lo especial que eres para mí y cuánto te amo.
-          Gracias por existir, por tu forma de ser y por hacer más bonito
-          cada momento. Si pudiera elegir otra vez, volvería a elegirte a ti.
-        </p>
-        <p class="signature">Con todo mi amor, para ti. 💗</p>
-        <button id="againBtn" class="again-btn">Volver a ver la sorpresa</button>
-      </div>
-    </section>
-  </main>
+    <main>
+        <!-- PANTALLA INICIAL -->
+        <section class="screen active" id="intro">
+            <p class="eyebrow">UNA PEQUEÑA SORPRESA PARA</p>
 
-  <div class="sparkle-band" aria-hidden="true"></div>
-  <div id="floating-hearts" aria-hidden="true"></div>
-  <footer>Hecho especialmente para Briyith ✨</footer>
-  <script src="script.js"></script>
+            <h1 class="name">Briyith<span>♡</span></h1>
+
+            <p class="intro-copy">
+                Hay cosas que a veces el corazón siente
+                y las palabras tardan en explicar...
+            </p>
+
+            <button class="main-button" id="begin">
+                Descubre lo que siento <span>✦</span>
+            </button>
+
+            <p class="tiny-note">Hecho con cariño, solo para ti</p>
+        </section>
+
+        <!-- HISTORIA -->
+        <section class="screen" id="story">
+            <p class="eyebrow">SIEMPRE HAY ALGO QUE QUIERO RECORDARTE</p>
+
+            <div class="word-heart">
+                <span class="heart-word w1">TE</span>
+                <span class="heart-word w2">QUIERO</span>
+                <span class="heart-word w3">B R I Y I T H</span>
+                <span class="heart-word w4">TE AMO</span>
+                <span class="heart-word w5">♡</span>
+            </div>
+
+            <h2 class="story-title">No eres alguien más...</h2>
+
+            <p class="story-copy" id="storyText">
+                Eres esa persona que hace que los días
+                tengan algo especial, incluso sin darse cuenta.
+            </p>
+
+            <button class="text-button" id="nextLine">
+                Sigue leyendo <span>→</span>
+            </button>
+        </section>
+
+        <!-- CARTA -->
+        <section class="screen" id="letter">
+            <p class="eyebrow">UNAS PALABRAS PARA TI</p>
+
+            <div class="letter-card">
+                <div class="letter-mark">♡</div>
+
+                <h2>Mi querida Briyith</h2>
+
+                <p>
+                    Quiero que sepas lo especial que eres para mí
+                    y cuánto te amo. Gracias por existir, por tu
+                    forma de ser y por hacer más bonito cada momento.
+                </p>
+
+                <p>
+                    No necesito que cada día sea perfecto;
+                    me basta con tener motivos para sonreír
+                    y saber que estás en mi vida.
+                </p>
+
+                <p>
+                    Si pudiera elegir otra vez,
+                    volvería a elegirte a ti.
+                    Una y mil veces.
+                </p>
+
+                <div class="signature">
+                    Con todo mi cariño <span>♥</span>
+                </div>
+            </div>
+
+            <button class="main-button" id="finalButton">
+                Tengo algo más que decirte <span>✦</span>
+            </button>
+        </section>
+
+        <!-- FINAL -->
+        <section class="screen final-screen" id="final">
+            <p class="eyebrow">Y SI EL TIEMPO ME LO PERMITE...</p>
+
+            <h2 class="final-title">
+                Te volvería<br>
+                <em>a elegir.</em>
+            </h2>
+
+            <p class="final-copy">
+                En los días bonitos, en los difíciles
+                y en todos los que todavía nos quedan por vivir.
+            </p>
+
+            <div class="final-question">
+                Briyith, ¿quieres seguir escribiendo
+                esta historia conmigo?
+            </div>
+
+            <button class="yes-button" id="yesButton">
+                Sí, sigamos ❤️
+            </button>
+
+            <p class="answer" id="answer">
+                Entonces que nunca nos falten razones para sonreír. ♡
+            </p>
+
+            <button class="restart" id="restart">
+                Volver a leer desde el principio
+            </button>
+        </section>
+    </main>
+
+    <div class="floating-words"></div>
+
+    <script src="script.js"></script>
 </body>
 </html>
