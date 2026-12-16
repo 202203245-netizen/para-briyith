@@ -137,7 +137,7 @@ h1 span, h2 span {
   letter-spacing: .08em;
 }
 
-/* Galaxia y corazón */
+/* GALAXIA Y CORAZÓN */
 
 .universe-screen {
   overflow: hidden;
@@ -218,7 +218,7 @@ h1 span, h2 span {
 .word-three { bottom: 27%; left: 13%; animation-delay: -4s; }
 .word-four { bottom: 31%; right: 12%; animation-delay: -1s; }
 
-/* Halagos automáticos */
+/* HALAGOS AUTOMÁTICOS */
 
 #compliment {
   position: fixed;
@@ -233,36 +233,39 @@ h1 span, h2 span {
   max-width: 42vw;
   color: #ffe1f1;
   font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.05rem, 2.5vw, 1.65rem);
+  font-size: clamp(0.85rem, 1.8vw, 1.25rem);
   font-weight: 600;
   white-space: nowrap;
   text-shadow:
-    0 0 6px #ff70b8,
-    0 0 16px #ff3e9e,
-    0 0 28px rgba(255, 65, 170, .8);
-  animation: complimentFloat 2.4s ease forwards;
+    0 0 5px #ff70b8,
+    0 0 12px #ff3e9e,
+    0 0 20px rgba(255, 65, 170, .8);
+  animation: complimentFloat 1.9s ease forwards;
 }
 
 @keyframes complimentFloat {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(.75);
+    transform: translateY(10px) scale(.8);
   }
+
   15% {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   75% {
     opacity: 1;
-    transform: translateY(-15px) scale(1.05);
+    transform: translateY(-10px) scale(1.02);
   }
+
   100% {
     opacity: 0;
-    transform: translateY(-35px) scale(.9);
+    transform: translateY(-22px) scale(.95);
   }
 }
 
-/* Carta */
+/* CARTA */
 
 .letter-card {
   width: min(100%, 590px);
@@ -306,17 +309,24 @@ h1 span, h2 span {
   font-style: italic;
 }
 
-.signature span { color: #ff6eae; }
+.signature span {
+  color: #ff6eae;
+}
 
-/* Pantalla final */
+/* PANTALLA FINAL */
 
 .final-star {
   margin: 28px 0 6px;
   font-size: 3rem;
 }
 
-.final-screen h2 { line-height: 1.05; }
-.final-copy { margin: 0; }
+.final-screen h2 {
+  line-height: 1.05;
+}
+
+.final-copy {
+  margin: 0;
+}
 
 .final-actions {
   display: flex;
@@ -342,7 +352,7 @@ h1 span, h2 span {
   font-size: 1.35rem;
 }
 
-/* Animaciones generales */
+/* ANIMACIONES GENERALES */
 
 @keyframes pulse {
   0%, 100% { transform: scale(.92); opacity: .55; }
@@ -359,7 +369,7 @@ h1 span, h2 span {
   50% { transform: translateY(-16px); opacity: 1; }
 }
 
-/* Celulares */
+/* CELULARES */
 
 @media (max-width: 600px) {
   .eyebrow, .top-note {
@@ -372,8 +382,13 @@ h1 span, h2 span {
   .word-three { bottom: 25%; left: 5%; }
   .word-four { bottom: 30%; right: 4%; }
 
-  .word { font-size: .95rem; }
-  .letter-card { padding: 28px 22px; }
+  .word {
+    font-size: .95rem;
+  }
+
+  .letter-card {
+    padding: 28px 22px;
+  }
 
   .bottom-note {
     bottom: 5%;
@@ -382,12 +397,14 @@ h1 span, h2 span {
 
   .compliment-item {
     max-width: 45vw;
-    font-size: 1.05rem;
+    font-size: 0.85rem;
   }
 }
 
 @media (max-height: 650px) {
-  .letter-card { padding: 20px; }
+  .letter-card {
+    padding: 20px;
+  }
 
   .letter-card h2 {
     margin: 8px 0 12px;
@@ -399,8 +416,13 @@ h1 span, h2 span {
     line-height: 1.35;
   }
 
-  .letter-symbol { font-size: 1.4rem; }
-  .letter-card .glow-button { margin-top: 10px; }
+  .letter-symbol {
+    font-size: 1.4rem;
+  }
+
+  .letter-card .glow-button {
+    margin-top: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

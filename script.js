@@ -56,7 +56,7 @@
   let lastComplimentIndexes = [];
 
   // =========================================
-  // VARIABLES DE LA ANIMACIÓN
+  // VARIABLES DE ANIMACIÓN
   // =========================================
 
   let width = 0;
@@ -211,12 +211,7 @@
       ctx.globalAlpha = star.alpha * twinkle;
       ctx.fillStyle = "#fbdcf0";
 
-      ctx.fillRect(
-        star.x,
-        star.y,
-        star.size,
-        star.size
-      );
+      ctx.fillRect(star.x, star.y, star.size, star.size);
     }
 
     ctx.globalAlpha = 1;
@@ -379,28 +374,30 @@
 
   // =========================================
   // HALAGOS AUTOMÁTICOS
-  // 4 CADA 0.78 SEGUNDOS
+  // 4 HALAGOS CADA 2 SEGUNDOS
   // =========================================
 
   function showAutomaticCompliments() {
     if (scene !== "universe") return;
 
+    // Posiciones más cercanas a la galaxia central.
     const positions = [
-      { x: 8, y: 23 },
-      { x: 68, y: 27 },
-      { x: 9, y: 67 },
-      { x: 67, y: 72 },
-      { x: 35, y: 17 },
-      { x: 53, y: 82 },
-      { x: 6, y: 46 },
-      { x: 73, y: 49 }
+      { x: 24, y: 35 },
+      { x: 66, y: 35 },
+      { x: 23, y: 62 },
+      { x: 67, y: 62 },
+      { x: 40, y: 25 },
+      { x: 57, y: 72 },
+      { x: 29, y: 49 },
+      { x: 70, y: 49 }
     ];
 
-    // Mezclar las posiciones para que cambien en cada aparición.
+    // Mezclar las posiciones.
     const shuffledPositions = [...positions];
 
     for (let i = shuffledPositions.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
+
       [shuffledPositions[i], shuffledPositions[j]] =
         [shuffledPositions[j], shuffledPositions[i]];
     }
@@ -408,7 +405,8 @@
     const selectedPositions = shuffledPositions.slice(0, 4);
     const selectedIndexes = [];
 
-    // Elegir cuatro halagos diferentes.
+    // Elegir cuatro halagos distintos y evitar repetir
+    // los del grupo inmediatamente anterior.
     while (selectedIndexes.length < 4) {
       const index = Math.floor(Math.random() * compliments.length);
 
@@ -422,6 +420,9 @@
 
     lastComplimentIndexes = selectedIndexes;
 
+    // Limpiar los anteriores antes de crear los nuevos.
+    compliment.replaceChildren();
+
     selectedIndexes.forEach((index, i) => {
       const element = document.createElement("span");
 
@@ -431,7 +432,6 @@
       element.style.left = selectedPositions[i].x + "%";
       element.style.top = selectedPositions[i].y + "%";
 
-      // Evita que se acumulen elementos invisibles.
       element.addEventListener("animationend", () => {
         element.remove();
       }, { once: true });
@@ -443,13 +443,13 @@
   function startAutomaticCompliments() {
     if (automaticComplimentTimer !== null) return;
 
-    // Mostrar el primer grupo inmediatamente.
+    // Primer grupo inmediato.
     showAutomaticCompliments();
 
-    // Después, mostrar cuatro nuevos cada 780 milisegundos.
+    // Los siguientes grupos aparecen cada 2 segundos.
     automaticComplimentTimer = setInterval(() => {
       showAutomaticCompliments();
-    }, 780);
+    }, 2000);
   }
 
   function stopAutomaticCompliments() {
