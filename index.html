@@ -5,34 +5,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05020a">
-  <title>Para Briyith ❤️</title>
+  <title>Para Brigith ❤️</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="universe" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
 
+  <!-- Música de fondo -->
+  <audio id="backgroundMusic" src="musica.mp3" loop preload="auto"></audio>
+
+  <!-- Halagos que aparecen al acercar el cursor a las partículas -->
+  <div id="compliment" aria-hidden="true"></div>
+
   <main>
-    <!-- Pantalla de bienvenida -->
     <section id="intro" class="screen intro-screen">
       <p class="eyebrow">UNA PEQUEÑA PARTE DE MI UNIVERSO</p>
-
       <h1>Hay algo que<br><span>quiero mostrarte</span></h1>
-
-      <p class="intro-copy">
-        Preparé este pequeño universo pensando en ti.
-      </p>
+      <p class="intro-copy">Preparé este pequeño universo pensando en ti.</p>
 
       <button id="startBtn" class="glow-button">
         Entrar a nuestro universo <span>✦</span>
       </button>
 
-      <p class="hint">
-        Toca para comenzar
-      </p>
+      <p class="hint">Toca para comenzar</p>
     </section>
 
-    <!-- Pantalla de la galaxia -->
     <section id="universeScreen" class="screen universe-screen hidden">
       <div class="top-note">EN ALGÚN LUGAR DEL UNIVERSO…</div>
 
@@ -52,13 +50,10 @@
       </p>
     </section>
 
-    <!-- Carta romántica -->
     <section id="letterScreen" class="screen letter-screen hidden">
       <article class="letter-card">
         <div class="letter-symbol">✧</div>
-
-        <p class="eyebrow">PARA TI, BRIYITH</p>
-
+        <p class="eyebrow">PARA TI, BRIGITH</p>
         <h2>Si pudiera elegir<br>un universo…</h2>
 
         <p class="letter-text">
@@ -68,9 +63,7 @@
           cada momento. Si pudiera elegir otra vez, volvería a elegirte a ti.
         </p>
 
-        <p class="signature">
-          Con todo mi cariño <span>♥</span>
-        </p>
+        <p class="signature">Con todo mi cariño <span>♥</span></p>
 
         <button id="continueBtn" class="glow-button">
           Hay algo más… <span>✦</span>
@@ -78,14 +71,12 @@
       </article>
     </section>
 
-    <!-- Pantalla final -->
     <section id="finalScreen" class="screen final-screen hidden">
       <p class="eyebrow">Y SI EL UNIVERSO NOS DA OTRA PÁGINA…</p>
-
       <div class="final-star">✧</div>
 
       <h2>
-        Briyith, ¿quieres seguir<br>
+        Brigith, ¿quieres seguir<br>
         <span>escribiendo esta historia</span><br>
         conmigo?
       </h2>
@@ -96,13 +87,8 @@
       </p>
 
       <div class="final-actions">
-        <button id="yesBtn" class="glow-button">
-          Sí, sigamos ❤️
-        </button>
-
-        <button id="againBtn" class="text-button">
-          Volver a ver el universo
-        </button>
+        <button id="yesBtn" class="glow-button">Sí, sigamos ❤️</button>
+        <button id="againBtn" class="text-button">Volver a ver el universo</button>
       </div>
 
       <p id="answerMessage" class="answer-message" aria-live="polite"></p>
