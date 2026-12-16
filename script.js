@@ -25,27 +25,39 @@
   const backgroundMusic = document.getElementById("backgroundMusic");
   const compliment = document.getElementById("compliment");
 
+  // =========================================
+  // HALAGOS
+  // =========================================
+
   const compliments = [
-    "Hermosa ✨",
-    "Mi cielo",
-    "Preciosa",
-    "Única ❤️",
-    "Mi estrella",
-    "Dulce sonrisa",
-    "Mi alegría",
-    "Mi universo",
-    "Encantadora",
+    "Mi amor ❤️",
+    "Mi hermosa",
+    "Preciosa ✨",
     "Mi princesa",
-    "Bella alma",
+    "Mi cielo",
+    "Mi niña",
+    "Mi vida",
     "Mi tesoro",
-    "Luz bonita",
+    "Hermosa tú",
+    "Mi estrella",
+    "Bella alma",
+    "Mi alegría",
+    "Mi corazón",
+    "Mi universo",
+    "Mi favorita",
+    "Dulce sonrisa",
+    "Única ❤️",
     "Mi fortuna",
-    "Perfecta tú"
+    "Luz bonita",
+    "Encantadora"
   ];
 
-  let lastComplimentTime = 0;
-  let lastComplimentIndex = -1;
-  let complimentTimer = null;
+  let automaticComplimentTimer = null;
+  let lastComplimentIndexes = [];
+
+  // =========================================
+  // VARIABLES DE LA ANIMACIÓN
+  // =========================================
 
   let width = 0;
   let height = 0;
@@ -81,7 +93,7 @@
   }
 
   // =========================================
-  // PARTÍCULAS DE LA GALAXIA
+  // CREAR GALAXIA
   // =========================================
 
   function createGalaxy() {
@@ -113,7 +125,7 @@
   }
 
   // =========================================
-  // PARTÍCULAS DEL CORAZÓN
+  // CREAR CORAZÓN
   // =========================================
 
   function createHeart() {
@@ -139,7 +151,7 @@
   }
 
   // =========================================
-  // ESTRELLAS
+  // CREAR ESTRELLAS
   // =========================================
 
   function createStars() {
@@ -162,7 +174,7 @@
   }
 
   // =========================================
-  // AJUSTAR TAMAÑO DE PANTALLA
+  // AJUSTAR PANTALLA
   // =========================================
 
   function resizeCanvas() {
@@ -272,7 +284,6 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
 
-    // Brazos luminosos de la galaxia
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(1, 0.58);
@@ -367,69 +378,88 @@
   }
 
   // =========================================
-  // HALAGOS AL ACERCAR EL CURSOR
+  // HALAGOS AUTOMÁTICOS
+  // 4 CADA 0.78 SEGUNDOS
   // =========================================
 
-  function showCompliment(x, y) {
-    const now = performance.now();
-
+  function showAutomaticCompliments() {
     if (scene !== "universe") return;
-    if (now - lastComplimentTime < 850) return;
 
-    // Comprobamos la cercanía a las partículas del corazón.
-    let nearParticle = false;
+    const positions = [
+      { x: 8, y: 23 },
+      { x: 68, y: 27 },
+      { x: 9, y: 67 },
+      { x: 67, y: 72 },
+      { x: 35, y: 17 },
+      { x: 53, y: 82 },
+      { x: 6, y: 46 },
+      { x: 73, y: 49 }
+    ];
 
-    for (let i = 0; i < heartParticles.length; i += 4) {
-      const p = heartParticles[i];
-      const dx = p.x - x;
-      const dy = p.y - y;
+    // Mezclar las posiciones para que cambien en cada aparición.
+    const shuffledPositions = [...positions];
 
-      if (dx * dx + dy * dy < 28 * 28) {
-        nearParticle = true;
-        break;
+    for (let i = shuffledPositions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledPositions[i], shuffledPositions[j]] =
+        [shuffledPositions[j], shuffledPositions[i]];
+    }
+
+    const selectedPositions = shuffledPositions.slice(0, 4);
+    const selectedIndexes = [];
+
+    // Elegir cuatro halagos diferentes.
+    while (selectedIndexes.length < 4) {
+      const index = Math.floor(Math.random() * compliments.length);
+
+      if (
+        !selectedIndexes.includes(index) &&
+        !lastComplimentIndexes.includes(index)
+      ) {
+        selectedIndexes.push(index);
       }
     }
 
-    if (!nearParticle) return;
+    lastComplimentIndexes = selectedIndexes;
 
-    let index = Math.floor(Math.random() * compliments.length);
+    selectedIndexes.forEach((index, i) => {
+      const element = document.createElement("span");
 
-    // Evita repetir inmediatamente el mismo halago.
-    if (compliments.length > 1 && index === lastComplimentIndex) {
-      index = (index + 1) % compliments.length;
+      element.className = "compliment-item";
+      element.textContent = compliments[index];
+
+      element.style.left = selectedPositions[i].x + "%";
+      element.style.top = selectedPositions[i].y + "%";
+
+      // Evita que se acumulen elementos invisibles.
+      element.addEventListener("animationend", () => {
+        element.remove();
+      }, { once: true });
+
+      compliment.appendChild(element);
+    });
+  }
+
+  function startAutomaticCompliments() {
+    if (automaticComplimentTimer !== null) return;
+
+    // Mostrar el primer grupo inmediatamente.
+    showAutomaticCompliments();
+
+    // Después, mostrar cuatro nuevos cada 780 milisegundos.
+    automaticComplimentTimer = setInterval(() => {
+      showAutomaticCompliments();
+    }, 780);
+  }
+
+  function stopAutomaticCompliments() {
+    if (automaticComplimentTimer !== null) {
+      clearInterval(automaticComplimentTimer);
+      automaticComplimentTimer = null;
     }
 
-    lastComplimentIndex = index;
-    lastComplimentTime = now;
-
-    compliment.textContent = compliments[index];
-    compliment.style.left = `${x}px`;
-    compliment.style.top = `${y}px`;
-    compliment.classList.add("visible");
-
-    clearTimeout(complimentTimer);
-
-    complimentTimer = setTimeout(() => {
-      compliment.classList.remove("visible");
-    }, 1300);
+    compliment.replaceChildren();
   }
-
-  // Solo se activa con ratón o lápiz, no con el dedo.
-window.addEventListener("pointermove", (event) => {
-  showCompliment(event.clientX, event.clientY);
-});
-
-// Celular: aparecen al tocar la pantalla.
-window.addEventListener("pointerdown", (event) => {
-  showCompliment(event.clientX, event.clientY);
-});
-
-// Celular: también aparecen al deslizar el dedo.
-window.addEventListener("pointermove", (event) => {
-  if (event.pointerType === "touch") {
-    showCompliment(event.clientX, event.clientY);
-  }
-});
 
   // =========================================
   // ANIMACIÓN PRINCIPAL
@@ -458,6 +488,12 @@ window.addEventListener("pointermove", (event) => {
     });
 
     target.classList.remove("hidden");
+
+    if (target === universeScreen) {
+      startAutomaticCompliments();
+    } else {
+      stopAutomaticCompliments();
+    }
   }
 
   // =========================================
@@ -473,17 +509,16 @@ window.addEventListener("pointermove", (event) => {
     try {
       await backgroundMusic.play();
     } catch (error) {
-      console.log("No se pudo iniciar la música:", error);
+      console.error("No se pudo iniciar la música:", error);
     }
   });
 
   // =========================================
-  // ABRIR LA CARTA
+  // ABRIR CARTA
   // =========================================
 
   heartButton.addEventListener("click", () => {
     scene = "letter";
-    compliment.classList.remove("visible");
     showScreen(letterScreen);
   });
 
@@ -512,7 +547,7 @@ window.addEventListener("pointermove", (event) => {
   });
 
   // =========================================
-  // INICIO DEL UNIVERSO
+  // INICIAR UNIVERSO
   // =========================================
 
   window.addEventListener("resize", resizeCanvas);
